@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TactiCoach Free</title>
+<meta name="theme-color" content="#0a0f1e">
+<meta name="description" content="Free, offline-first football tactics companion app. No account, no payments, no paid APIs.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <h1>TactiCoach Free</h1>
+    <span id="dataModeBadge" class="badge badge-mock">Mock Data</span>
+  </header>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-tab="home" class="tab active" aria-label="Home">🏠<span>Home</span></button>
+    <button data-tab="fixtures" class="tab" aria-label="Fixtures">📅<span>Fixtures</span></button>
+    <button data-tab="analysis" class="tab" aria-label="Match Analysis">📊<span>Analysis</span></button>
+    <button data-tab="board" class="tab" aria-label="Tactical Board">🧩<span>Board</span></button>
+    <button data-tab="news" class="tab" aria-label="News">📰<span>News</span></button>
+    <button data-tab="saved" class="tab" aria-label="Saved Work">💾<span>Saved</span></button>
+    <button data-tab="settings" class="tab" aria-label="Settings">⚙️<span>Settings</span></button>
+  </nav>
+
+  <main id="views">
+
+    <!-- HOME -->
+    <section id="view-home" class="view active">
+      <div id="homeWarning" class="banner banner-warning hidden"></div>
+      <div class="card">
+        <h2>Favorites</h2>
+        <p>Team: <span id="favTeamName">None selected</span></p>
+        <p>League: <span id="favLeagueName">None selected</span></p>
+      </div>
+      <div class="card">
+        <h2>Upcoming Fixtures</h2>
+        <div id="homeUpcoming" class="list"></div>
+      </div>
+      <div class="card">
+        <h2>Latest Cached Results</h2>
+        <div id="homeResults" class="list"></div>
+      </div>
+      <p class="last-updated" id="homeLastUpdated">Last updated: never</p>
+      <div class="card">
+        <h2>Saved Tactical Plans</h2>
+        <div id="homeBoards" class="list"></div>
+      </div>
+      <div class="card">
+        <h2>Recent Saved Reports</h2>
+        <div id="homeReports" class="list"></div>
+      </div>
+      <div class="quick-actions">
+        <button class="btn btn-primary" data-goto="fixtures">Prepare Match</button>
+        <button class="btn btn-secondary" data-goto="board">Open Tactical Board</button>
+      </div>
+    </section>
+
+    <!-- FIXTURES -->
+    <section id="view-fixtures" class="view">
+      <div id="fixturesWarning" class="banner banner-warning hidden"></div>
+      <div class="controls-row">
+        <input type="date" id="fixtureDate">
+        <input type="search" id="fixtureSearch" placeholder="Search team, league, or fixture">
+        <button class="btn btn-primary" id="fixtureRefreshBtn">Refresh</button>
+      </div>
+      <p class="last-updated" id="fixturesLastUpdated">Last updated: never</p>
+      <div id="fixturesList" class="list"></div>
+    </section>
+
+    <!-- MATCH ANALYSIS -->
+    <section id="view-analysis" class="view">
+      <div id="analysisWarning" class="banner banner-warning hidden"></div>
+      <p class="last-updated" id="analysisLastUpdated">Last updated: never</p>
+      <div id="analysisContent"></div>
+      <button class="btn btn-primary" id="viewReportBtn">View Pre-Match Coach Report</button>
+      <button class="btn btn-secondary" id="liveRefreshBtn">Manual Live Refresh</button>
+      <div id="liveWarning" class="banner banner-warning"></div>
+    </section>
+
+    <!-- TACTICAL BOARD -->
+    <section id="view-board" class="view">
+      <div class="controls-row">
+        <select id="formationSelect">
+          <option value="4-3-3">4-3-3</option>
+          <option value="4-4-2">4-4-2</option>
+          <option value="4-2-3-1">4-2-3-1</option>
+          <option value="3-5-2">3-5-2</option>
+          <option value="3-4-3">3-4-3</option>
+          <option value="5-3-2">5-3-2</option>
+        </select>
+        <select id="toolSelect">
+          <option value="player">Player</option>
+          <option value="arrow">Arrow</option>
+          <option value="line">Line</option>
+          <option value="zone">Zone</option>
+          <option value="text">Text Note</option>
+          <option value="pressingTrigger">Pressing Trigger</option>
+          <option value="attackingMovement">Attacking Movement</option>
+          <option value="defensiveMovement">Defensive Movement</option>
+        </select>
+        <select id="planCategorySelect">
+          <option>Build-up</option><option>High Press</option><option>Mid-block</option>
+          <option>Low Block</option><option>Counterattack</option><option>Attacking Set Pieces</option>
+          <option>Defensive Set Pieces</option><option>Protecting a Lead</option><option>Chasing a Goal</option>
+        </select>
+      </div>
+      <canvas id="pitchCanvas" width="360" height="560"></canvas>
+      <div class="controls-row">
+        <button class="btn" id="undoBtn">Undo</button>
+        <button class="btn" id="redoBtn">Redo</button>
+        <button class="btn" id="clearBoardBtn">Clear</button>
+        <button class="btn btn-primary" id="saveBoardBtn">Save</button>
+        <button class="btn" id="exportPngBtn">Export PNG</button>
+        <button class="btn" id="shareBoardBtn">Share</button>
+      </div>
+      <input type="text" id="boardNameInput" placeholder="Board name" value="New Board">
+    </section>
+
+    <!-- NEWS -->
+    <section id="view-news" class="view">
+      <div class="card">
+        <h2>Official Sources</h2>
+        <div id="officialSources" class="list"></div>
+      </div>
+      <div class="card">
+        <h2>Add Your Own Article Link</h2>
+        <input type="text" id="newsTitleInput" placeholder="Title">
+        <input type="url" id="newsUrlInput" placeholder="https://...">
+        <button class="btn btn-primary" id="addNewsLinkBtn">Save Link</button>
+      </div>
+      <div class="card">
+        <h2>Saved Articles</h2>
+        <input type="search" id="newsSearch" placeholder="Search saved articles">
+        <div id="savedNewsList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- SAVED WORK -->
+    <section id="view-saved" class="view">
+      <div class="card"><h2>Tactical Boards</h2><div id="savedBoardsList" class="list"></div></div>
+      <div class="card"><h2>Match Reports</h2><div id="savedReportsList" class="list"></div></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <h2>Data Source (Developer)</h2>
+        <label><input type="radio" name="dataSource" value="mock" checked> Mock Data (default, offline)</label>
+        <label><input type="radio" name="dataSource" value="backend"> Backend Proxy</label>
+        <input type="url" id="backendUrlInput" placeholder="https://your-backend.example.com" disabled>
+        <button class="btn btn-primary" id="applyDataSourceBtn">Apply</button>
+      </div>
+      <div class="card">
+        <h2>Appearance</h2>
+        <select id="themeSelect">
+          <option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option>
+        </select>
+      </div>
+      <div class="card">
+        <h2>Notifications</h2>
+        <label><input type="checkbox" id="notifToggle"> Match kickoff reminders (local browser notifications)</label>
+      </div>
+      <div class="card">
+        <h2>AI Coach Assistant</h2>
+        <button class="btn btn-primary" id="openAssistantBtn">Open Assistant</button>
+      </div>
+      <div class="card">
+        <h2>About</h2>
+        <p>TactiCoach Free — no account, no payments, no paid services. All data stored locally in your browser (IndexedDB).</p>
+        <p id="installHint" class="hint hidden">This app can be installed to your home screen for an app-like, offline experience.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div id="modalRoot" class="modal-root hidden"></div>
+
+<script src="mock-data.js"></script>
+<script src="db.js"></script>
+<script src="api-client.js"></script>
+<script src="coach-assistant.js"></script>
+<script src="tactical-board.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
